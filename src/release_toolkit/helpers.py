@@ -6,12 +6,13 @@ import re
 from pathlib import Path
 from typing import cast
 
-from commitizen import bump, factory, git
+from commitizen import factory, git
 from commitizen.config.base_config import BaseConfig
 from commitizen.config.factory import create_config
 from commitizen.defaults import Settings
 from commitizen.providers import get_provider
 from commitizen.tags import TagRules
+from commitizen.version_increment import VersionIncrement
 from commitizen.version_schemes import Increment
 
 NO_INCREMENT = "NONE"
@@ -39,6 +40,9 @@ def find_filtered_increment(config: BaseConfig) -> Increment | None:
     commits = git.get_commits(current_tag.name if current_tag else None)
 
     changelog_pattern = re.compile(cz.changelog_pattern)
-    filtered = [commit for commit in commits if changelog_pattern.match(commit.message)]
+    messages = [commit.message for commit in commits if changelog_pattern.match(commit.message)]
     increments_map = cz.bump_map_major_version_zero if config.settings["major_version_zero"] else cz.bump_map
-    return bump.find_increment(filtered, regex=cz.bump_pattern, increments_map=increments_map)
+    increment = VersionIncrement.get_highest_by_messages(messages, cz.bump_pattern, increments_map)
+    if increment == VersionIncrement.NONE:
+        return None
+    return cast(Increment, str(increment))
