@@ -31,7 +31,8 @@ def build_changelog_pattern(impacts: list[str] | None, footer: str = DEFAULT_FOO
         return None
     escaped_footer = re.escape(footer)
     alternatives = "|".join(re.escape(tag) for tag in impacts)
-    return rf"(?ims).*^{escaped_footer}:\s*[^\n]*\b({alternatives})\b.*"
+    # ``\b`` would also match inside a longer tag: ``client`` in ``client-sdk``.
+    return rf"(?ims).*^{escaped_footer}:\s*[^\n]*(?<![^\s,:])({alternatives})(?![^\s,]).*"
 
 
 class ImpactsCz(ConventionalCommitsCz):

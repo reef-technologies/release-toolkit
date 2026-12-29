@@ -45,6 +45,15 @@ class TestFindFilteredIncrementMonorepo:
         config = load_config(git_repo / "pyproject.toml")
         assert find_filtered_increment(config) is None
 
+    def test_ignores_package_whose_name_contains_the_tag(self, git_repo):
+        write_pyproject(git_repo, MONOREPO_PYPROJECT)
+        git_repo.commit("chore: initial")
+        git_repo.tag("client-v0.1.0")
+        git_repo.commit("feat!: thing\n\nImpacts: client-sdk")
+
+        config = load_config(git_repo / "pyproject.toml")
+        assert find_filtered_increment(config) is None
+
     def test_picks_up_minor_when_feat_impacts_client(self, git_repo):
         write_pyproject(git_repo, MONOREPO_PYPROJECT)
         git_repo.commit("chore: initial")

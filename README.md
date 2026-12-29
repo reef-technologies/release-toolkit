@@ -60,7 +60,8 @@ Impacts: client, commons
 ```
 
 * the footer is matched case-insensitively, on its own line
-* tags split on commas/whitespace, matched with word boundaries
+* tags split on commas/whitespace and matched whole: `client` does not match
+  `client-sdk`
 * a commit without `Impacts:` is invisible to every package
 * if you want shared-code commits to bump everyone, add a tag like `commons`
   to every package's `impacts` list

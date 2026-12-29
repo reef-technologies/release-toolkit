@@ -40,6 +40,21 @@ class TestBuildChangelogPattern:
         assert not regex.match("feat: thing\n\nImpacts: rapid\n")
         assert regex.match("feat: thing\n\nImpacts: api\n")
 
+    @pytest.mark.parametrize("other_tag", ["client-sdk", "web-client", "client.v2", "libs/client"])
+    def test_pattern_rejects_longer_tag_containing_listed_tag(self, other_tag):
+        pattern = build_changelog_pattern(["client"])
+        assert pattern is not None
+        regex = re.compile(pattern)
+        assert not regex.match(f"feat: thing\n\nImpacts: {other_tag}\n")
+        assert regex.match(f"feat: thing\n\nImpacts: {other_tag}, client\n")
+        assert regex.match(f"feat: thing\n\nImpacts: client,{other_tag}\n")
+
+    def test_pattern_accepts_tag_without_space_after_footer(self):
+        pattern = build_changelog_pattern(["client"])
+        assert pattern is not None
+        regex = re.compile(pattern)
+        assert regex.match("feat: thing\n\nImpacts:client\n")
+
     def test_custom_footer(self):
         pattern = build_changelog_pattern(["client"], footer="Affects")
         regex = re.compile(pattern)
